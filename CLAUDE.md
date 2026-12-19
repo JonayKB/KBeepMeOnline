@@ -1,6 +1,6 @@
 # KB Keep Online — instrucciones para Claude
 
-App de Windows (Tauri 2 + Rust + React/TS) que evita que Teams y similares marquen "ausente":
+App para Windows y Linux (Tauri 2 + Rust + React/TS) que evita que Teams y similares marquen "ausente":
 cuando el equipo lleva el intervalo sin uso, inyecta un movimiento de ratón de 0 px con `SendInput`.
 
 ## Commits
@@ -10,7 +10,7 @@ cuando el equipo lleva el intervalo sin uso, inyecta un movimiento de ratón de 
 ## Estructura
 
 - `src-tauri/src/input.rs`: todo lo que toca Windows (`GetLastInputInfo`, `SendInput`, `SetThreadExecutionState`).
-  Fuera de Windows se simula. Pruebas reales `real_idle` (ignoradas, solo Windows).
+  Linux en `input_linux.rs` (D-Bus/X11 para el tiempo sin uso, `uinput` para el movimiento, regla udev en `src-tauri/linux/`). Pruebas reales `real_idle` (ignoradas, solo Windows).
 - `src-tauri/src/engine.rs`: bucle de 1 s, decide cuándo tocar, cambia a "1 píxel" si el invisible no cuenta.
 - `src-tauri/src/settings.rs`: ajustes en `settings.json` (carpeta de config de la app) y horario.
 - `src-tauri/src/tray.rs`, `updates.rs` (updater de Tauri, se instala solo), `lib.rs` (comandos).

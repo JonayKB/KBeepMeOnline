@@ -1,6 +1,6 @@
 # KB Keep Online
 
-App de Windows que evita que Teams, Slack, Discord u Outlook te marquen como **ausente**.
+App para **Windows y Linux** (.exe/.msi, .rpm para Fedora, .deb y AppImage) que evita que Teams, Slack, Discord u Outlook te marquen como **ausente**.
 Solo actúa cuando el equipo lleva el tiempo que elijas sin ningún uso, y entonces envía un movimiento de
 ratón de **0 píxeles**: el cursor no se mueve, los juegos no reciben giro de cámara y, mientras escribes
 o juegas, no hace nada.
@@ -22,6 +22,19 @@ igual que uno real.
 
 Además: horario (horas y días), mantener la pantalla encendida (`SetThreadExecutionState`), inicio con
 Windows (sin ventana), icono en la bandeja con pausa de 30 min / 1 h, y prueba «Probar ahora» en la propia app.
+
+## Linux
+
+- Tiempo sin uso: GNOME (`org.gnome.Mutter.IdleMonitor`) o KDE (`org.freedesktop.ScreenSaver`) por D-Bus; si no, X11.
+- Movimiento: ratón virtual con `uinput` (vale en Wayland y X11). El núcleo descarta los movimientos de 0 px,
+  así que siempre es 1 px y vuelta.
+- Permiso: los .deb/.rpm instalan `/usr/lib/udev/rules.d/70-kb-keep-online.rules` (`TAG+="uaccess"`) y cargan
+  `uinput`. Con el AppImage, la app enseña el comando para crear la regla.
+- Pantalla encendida: `org.freedesktop.ScreenSaver.Inhibit`.
+- En GNOME el icono de bandeja necesita la extensión «AppIndicator and KStatusNotifierItem Support».
+
+Probado en Fedora con GNOME en Wayland: `cargo test --lib real_idle_linux -- --ignored --nocapture`
+(58,9 s → 0,06 s) y `tools/idle-probe` con `--ozone-platform=wayland` (6 s → 0 s).
 
 ## Comprobado en Windows
 

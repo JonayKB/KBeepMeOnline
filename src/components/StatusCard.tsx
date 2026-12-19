@@ -74,7 +74,14 @@ export default function StatusCard({ status, enabled, onToggle, onPause }: {
             {st?.lastResult === 'blocked' && (
                 <div style={{ ...notice, borderLeftColor: 'var(--warning)' }}>
                     <span style={{ color: 'var(--warning)' }}><Glyph.lock /></span>
-                    Windows no aceptó el último movimiento. Suele pasar con la pantalla bloqueada: ahí todas las apps te ven ausente igualmente.
+                    El sistema no aceptó el último movimiento. Suele pasar con la pantalla bloqueada: ahí todas las apps te ven ausente igualmente.
+                </div>
+            )}
+            {st?.lastResult === 'noAccess' && (
+                <div style={{ ...notice, borderLeftColor: 'var(--warning)' }}>
+                    <span style={{ color: 'var(--warning)' }}><Glyph.lock /></span>
+                    <span>Sin permiso para el ratón virtual (<code>/dev/uinput</code>). Los paquetes .deb y .rpm lo configuran solos; con el AppImage,
+                        ejecuta una vez <code style={{ userSelect: 'text' }}>{UDEV_CMD}</code> y vuelve a iniciar sesión.</span>
                 </div>
             )}
             {st?.lastResult === 'fellBack' && (
@@ -103,6 +110,8 @@ export default function StatusCard({ status, enabled, onToggle, onPause }: {
         </section>
     );
 }
+
+export const UDEV_CMD = 'echo \'KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"\' | sudo tee /etc/udev/rules.d/70-kb-keep-online.rules';
 
 const pauseBtn = { ...s.btnSecondary, display: 'inline-flex', alignItems: 'center', gap: '6px' };
 

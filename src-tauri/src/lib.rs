@@ -54,6 +54,7 @@ struct TestResult {
     idle_after_ms: u64,
     counted: bool,
     blocked: bool,
+    no_access: bool,
     supported: bool,
 }
 
@@ -67,9 +68,17 @@ fn test_nudge(engine: State<Shared>) -> TestResult {
             idle_after_ms: after,
             counted: input::was_counted(before, after),
             blocked: false,
+            no_access: false,
             supported: input::SUPPORTED,
         },
-        Err(_) => TestResult { idle_before_ms: 0, idle_after_ms: 0, counted: false, blocked: true, supported: input::SUPPORTED },
+        Err(e) => TestResult {
+            idle_before_ms: 0,
+            idle_after_ms: 0,
+            counted: false,
+            blocked: e == input::NudgeError::Blocked,
+            no_access: e == input::NudgeError::NoAccess,
+            supported: input::SUPPORTED,
+        },
     }
 }
 
@@ -119,7 +128,7 @@ pub fn run() {
             }
 
             tray::create(app.handle())?;
-            engine::spawn(app.handle().clone(), engine, |app, status| tray::refresh(app, status));
+            engine::spawn(app.handle().clone(), engine, tray::refresh);
             updates::spawn(app.handle().clone());
 
             let minimized = std::env::args().any(|a| a == MINIMIZED_ARG);

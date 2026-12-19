@@ -31,6 +31,8 @@ pub enum LastResult {
     FellBack,
     /// Windows no aceptó el evento (pantalla bloqueada).
     Blocked,
+    /// Linux: sin permiso para /dev/uinput.
+    NoAccess,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -44,8 +46,10 @@ pub struct Status {
     pub last_nudge: Option<String>,
     pub last_result: Option<LastResult>,
     pub paused_until: Option<String>,
-    /// `false` fuera de Windows: el movimiento se simula.
+    /// `false` donde el movimiento solo se simula.
     pub supported: bool,
+    /// "windows" | "linux" | otro.
+    pub platform: &'static str,
 }
 
 pub struct Engine {
@@ -117,6 +121,7 @@ impl Engine {
             last_result: self.last_result,
             paused_until: self.paused_until.filter(|u| now < *u).map(|t| t.format("%H:%M").to_string()),
             supported: input::SUPPORTED,
+            platform: std::env::consts::OS,
         }
     }
 
@@ -149,7 +154,7 @@ impl Engine {
         let method = self.settings.method;
         let result = match input::nudge_checked(method) {
             Ok((before, after)) if input::was_counted(before, after) => (LastResult::Ok, after),
-            Ok(_) if method == Method::Invisible => {
+            Ok(_) if method == Method::Invisible && input::ZERO_MOVE_WORKS => {
                 // Hay equipos (algunos escritorios remotos, por ejemplo) que descartan un movimiento
                 // de 0 píxeles. Se prueba con 1 píxel y, si funciona, se queda en ese modo.
                 match input::nudge_checked(Method::Pixel) {
@@ -159,24 +164,32 @@ impl Engine {
                         (LastResult::FellBack, after)
                     }
                     Ok((_, after)) => (LastResult::Blocked, after),
-                    Err(NudgeError::Blocked) => (LastResult::Blocked, input::idle_ms()),
+                    Err(e) => (err_result(e), input::idle_ms()),
                 }
             }
             Ok((_, after)) => (LastResult::Blocked, after),
-            Err(NudgeError::Blocked) => (LastResult::Blocked, input::idle_ms()),
+            Err(e) => (err_result(e), input::idle_ms()),
         };
         self.last_result = Some(result.0);
-        if result.0 != LastResult::Blocked {
+        let failed = matches!(result.0, LastResult::Blocked | LastResult::NoAccess);
+        if !failed {
             self.nudges_today += 1;
             self.last_nudge = Some(now);
         }
         // Con la pantalla bloqueada no sirve de nada insistir cada segundo: se espera otra vuelta entera.
-        self.target_ms = if result.0 == LastResult::Blocked {
+        self.target_ms = if failed {
             result.1 + pick_target(&self.settings)
         } else {
             pick_target(&self.settings)
         };
         result.1
+    }
+}
+
+fn err_result(e: NudgeError) -> LastResult {
+    match e {
+        NudgeError::Blocked => LastResult::Blocked,
+        NudgeError::NoAccess => LastResult::NoAccess,
     }
 }
 

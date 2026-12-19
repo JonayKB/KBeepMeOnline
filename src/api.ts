@@ -3,7 +3,7 @@ import { listen, UnlistenFn } from '@tauri-apps/api/event';
 
 export type Method = 'invisible' | 'pixel';
 export type Phase = 'watching' | 'paused' | 'disabled' | 'offSchedule';
-export type LastResult = 'ok' | 'fellBack' | 'blocked';
+export type LastResult = 'ok' | 'fellBack' | 'blocked' | 'noAccess';
 
 export interface Schedule {
     enabled: boolean;
@@ -30,6 +30,7 @@ export interface Status {
     lastResult: LastResult | null;
     pausedUntil: string | null;
     supported: boolean;
+    platform: string;
 }
 
 export interface TestResult {
@@ -37,6 +38,7 @@ export interface TestResult {
     idleAfterMs: number;
     counted: boolean;
     blocked: boolean;
+    noAccess: boolean;
     supported: boolean;
 }
 

@@ -90,7 +90,7 @@ export default function App() {
 
             <main style={s.stack}>
                 {status && !status.supported && (
-                    <div style={{ ...s.badge('warning'), alignSelf: 'flex-start' }}>Modo simulado: solo funciona en Windows</div>
+                    <div style={{ ...s.badge('warning'), alignSelf: 'flex-start' }}>Modo simulado: este sistema no está soportado</div>
                 )}
 
                 <StatusCard
@@ -135,10 +135,19 @@ export default function App() {
                 </Section>
 
                 <Section title="Movimiento">
-                    <Choice value={settings.method} options={METHODS} onChange={(method) => save({ ...settings, method })} />
-                    <p style={{ ...s.hint, marginTop: '12px' }}>
-                        Ninguno de los dos se nota: el cursor acaba donde estaba y los juegos no reciben giro de cámara.
-                    </p>
+                    {status?.platform === 'linux' ? (
+                        <p style={s.hint}>
+                            En Linux usa un ratón virtual que se mueve 1 píxel y vuelve al instante (el sistema ignora los movimientos de 0 píxeles).
+                            Funciona igual en Wayland y en X11, y no se nota.
+                        </p>
+                    ) : (
+                        <>
+                            <Choice value={settings.method} options={METHODS} onChange={(method) => save({ ...settings, method })} />
+                            <p style={{ ...s.hint, marginTop: '12px' }}>
+                                Ninguno de los dos se nota: el cursor acaba donde estaba y los juegos no reciben giro de cámara.
+                            </p>
+                        </>
+                    )}
                 </Section>
 
                 <Section title="Horario" right={<Switch checked={settings.schedule.enabled} onChange={(enabled) => save({ ...settings, schedule: { ...settings.schedule, enabled } })} label="Usar horario" />}>
@@ -168,8 +177,8 @@ export default function App() {
 
                 <Section title="Sistema">
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                        <Row title="Iniciar con Windows" hint="Arranca sin ventana, solo con el icono junto al reloj.">
-                            <Switch checked={autostart} onChange={(v) => api.setAutostart(v).then(setAutostart)} label="Iniciar con Windows" />
+                        <Row title={status?.platform === 'linux' ? 'Iniciar con la sesión' : 'Iniciar con Windows'} hint="Arranca sin ventana, solo con el icono junto al reloj.">
+                            <Switch checked={autostart} onChange={(v) => api.setAutostart(v).then(setAutostart)} label="Iniciar con el sistema" />
                         </Row>
                         <Row title="Mantener la pantalla encendida" hint="Mientras está activo, la pantalla no se apaga y el equipo no se suspende.">
                             <Switch checked={settings.keepAwake} onChange={(keepAwake) => save({ ...settings, keepAwake })} label="Mantener la pantalla encendida" />

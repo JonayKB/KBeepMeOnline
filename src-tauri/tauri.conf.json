@@ -31,7 +31,7 @@
   "bundle": {
     "active": true,
     "createUpdaterArtifacts": true,
-    "targets": ["nsis", "msi"],
+    "targets": "all",
     "shortDescription": "Mantiene tu estado en línea",
     "longDescription": "Hace movimientos de ratón imperceptibles solo cuando el equipo lleva un rato sin uso, para que Teams y otras apps no te marquen como ausente.",
     "publisher": "JonayKB",
@@ -44,14 +44,44 @@
       "icons/icon.ico"
     ],
     "windows": {
-      "nsis": { "languages": ["Spanish", "English"], "displayLanguageSelector": false }
+      "nsis": {
+        "languages": [
+          "Spanish",
+          "English"
+        ],
+        "displayLanguageSelector": false
+      }
+    },
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/lib/udev/rules.d/70-kb-keep-online.rules": "linux/70-kb-keep-online.rules",
+          "/usr/lib/modules-load.d/kb-keep-online.conf": "linux/kb-keep-online.conf"
+        },
+        "postInstallScript": "linux/postinst.sh",
+        "depends": []
+      },
+      "rpm": {
+        "files": {
+          "/usr/lib/udev/rules.d/70-kb-keep-online.rules": "linux/70-kb-keep-online.rules",
+          "/usr/lib/modules-load.d/kb-keep-online.conf": "linux/kb-keep-online.conf"
+        },
+        "postInstallScript": "linux/postinst.sh"
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
     }
   },
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQxQzE3OThGRDAyMEU4MEYKUldRUDZDRFFqM25CMFdFKzlhMGZLK0ZPS1FocjVMeXh3SzhYZU1ueFVHRFNQOEFRemlSYjlkYncK",
-      "endpoints": ["https://me.jonaykb.com/keep-online/latest.json"],
-      "windows": { "installMode": "passive" }
+      "endpoints": [
+        "https://me.jonaykb.com/keep-online/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

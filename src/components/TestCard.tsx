@@ -7,7 +7,7 @@ import { Section } from './Controls';
 const WAIT = 4;
 const secs = (ms: number) => (ms / 1000).toFixed(1).replace('.', ',');
 
-/** Comprueba en este equipo que el movimiento cuenta como uso para Windows (y, por tanto, para Teams y demás). */
+/** Comprueba en este equipo que el movimiento cuenta como uso para el sistema (y, por tanto, para Teams y demás). */
 export default function TestCard() {
     const [count, setCount] = useState<number | null>(null);
     const [result, setResult] = useState<TestResult | null>(null);
@@ -36,7 +36,7 @@ export default function TestCard() {
     return (
         <Section title="Comprobar en este equipo">
             <p style={s.hint}>
-                Pulsa y no toques el ratón ni el teclado durante {WAIT} segundos. Después se hace un toque y se mira si Windows
+                Pulsa y no toques el ratón ni el teclado durante {WAIT} segundos. Después se hace un toque y se mira si el sistema
                 lo cuenta como uso: es el mismo dato que miran Teams, Slack, Discord u Outlook para ponerte «Ausente».
             </p>
 
@@ -58,12 +58,13 @@ export default function TestCard() {
                     </span>
                     <span>
                         {result.blocked && 'Windows no aceptó el movimiento. ¿Está la pantalla bloqueada o hay una ventana de administrador delante?'}
-                        {!result.blocked && moved && 'Has tocado algo durante la cuenta atrás. Vuelve a probar sin moverte.'}
-                        {!result.blocked && !moved && result.counted &&
+                        {result.noAccess && 'Sin permiso para crear el ratón virtual (/dev/uinput). Mira el aviso de arriba.'}
+                        {!result.blocked && !result.noAccess && moved && 'Has tocado algo durante la cuenta atrás. Vuelve a probar sin moverte.'}
+                        {!result.blocked && !result.noAccess && !moved && result.counted &&
                             `Funciona. El equipo llevaba ${secs(result.idleBeforeMs)} s sin uso y tras el toque ${secs(result.idleAfterMs)} s. El cursor no se ha movido.`}
-                        {!result.blocked && !moved && !result.counted &&
-                            'Windows no lo ha contado como uso. Cambia el movimiento a «1 píxel» y vuelve a probar.'}
-                        {!result.supported && ' (Fuera de Windows la prueba es simulada.)'}
+                        {!result.blocked && !result.noAccess && !moved && !result.counted &&
+                            'El sistema no lo ha contado como uso. En Windows, cambia el movimiento a «1 píxel» y vuelve a probar.'}
+                        {!result.supported && ' (En este sistema la prueba es simulada.)'}
                     </span>
                 </div>
             )}

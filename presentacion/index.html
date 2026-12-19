@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KB Keep Online: sigue en línea aunque te levantes</title>
-  <meta name="description" content="App para Windows que evita que Teams, Slack u Outlook te pongan «Ausente». Solo actúa cuando llevas un rato sin tocar el equipo y el cursor no se mueve.">
+  <meta name="description" content="App para Windows y Linux que evita que Teams, Slack u Outlook te pongan «Ausente». Solo actúa cuando llevas un rato sin tocar el equipo y el cursor no se mueve.">
   <meta name="theme-color" content="#080809">
   <meta name="color-scheme" content="dark">
   <meta name="author" content="JonayKB">
@@ -22,7 +22,7 @@
   <meta property="og:locale" content="es_ES">
   <meta property="og:url" content="https://online.jonaykb.com/">
   <meta property="og:title" content="KB Keep Online: sigue en línea aunque te levantes">
-  <meta property="og:description" content="Evita que Teams, Slack u Outlook te pongan «Ausente». Solo actúa cuando no tocas el equipo y el cursor no se mueve. Gratis para Windows.">
+  <meta property="og:description" content="Evita que Teams, Slack u Outlook te pongan «Ausente». Solo actúa cuando no tocas el equipo y el cursor no se mueve. Gratis para Windows y Linux.">
   <meta property="og:image" content="https://online.jonaykb.com/og.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -38,7 +38,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "KB Keep Online",
-    "operatingSystem": "Windows 10, Windows 11",
+    "operatingSystem": "Windows 10, Windows 11, Linux (Fedora, Ubuntu, Debian, AppImage)",
     "applicationCategory": "UtilitiesApplication",
     "description": "Evita que Teams, Slack u Outlook te marquen como ausente con movimientos de ratón imperceptibles, solo cuando no usas el equipo.",
     "url": "https://online.jonaykb.com/",
@@ -93,7 +93,7 @@
   <!-- ============ PORTADA ============ -->
   <section class="hero">
     <div class="hero-copy">
-      <p class="eyebrow">App para Windows</p>
+      <p class="eyebrow">App para Windows y Linux</p>
       <h1>Sigue en línea.<br><span class="soft">Aunque te levantes.</span></h1>
       <p class="lead">
         KB Keep Online evita que Teams, Slack u Outlook te pongan «Ausente» cuando dejas el ratón quieto un rato.
@@ -101,12 +101,12 @@
       </p>
       <div class="cta-row">
         <a class="btn btn-red" href="https://github.com/JonayKB/KBeepMeOnline/releases/latest">
-          <svg class="g"><use href="#g-download"/></svg> Descargar para Windows
+          <svg class="g"><use href="#g-download"/></svg> Descargar
         </a>
         <a class="btn btn-ghost" href="#como">Cómo funciona <svg class="g"><use href="#g-arrow"/></svg></a>
       </div>
       <ul class="facts">
-        <li>Gratis</li><li>Sin cuentas</li><li>Sin internet</li><li>Windows 10 y 11</li>
+        <li>Gratis</li><li>Sin cuentas</li><li>Sin internet</li><li>Windows 10 y 11</li><li>Fedora · Ubuntu · AppImage</li>
       </ul>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -142,7 +142,7 @@
     <header class="section-head">
       <p class="eyebrow">Cómo funciona</p>
       <h2>Solo actúa cuando no estás.</h2>
-      <p class="lead-sm">Windows lleva la cuenta de cuánto hace del último uso del teclado o el ratón. Teams, Slack, Discord y Outlook miran ese número para decidir si estás ausente.</p>
+      <p class="lead-sm">El sistema lleva la cuenta de cuánto hace del último uso del teclado o el ratón. Teams, Slack, Discord y Outlook miran ese número para decidir si estás ausente.</p>
     </header>
     <ol class="steps">
       <li>
@@ -190,10 +190,10 @@
   <section class="band" id="prueba">
     <div class="band-inner">
       <header class="section-head">
-        <p class="eyebrow">Probado en Windows</p>
+        <p class="eyebrow">Probado de verdad</p>
         <h2>¿De verdad no te pone ausente?</h2>
         <p class="lead-sm">
-          Se prueba en un Windows real (GitHub Actions) cada vez que cambia el código del movimiento: se deja el equipo sin tocar, se hace el toque y se mira
+          Se prueba en un Windows real (GitHub Actions) cada vez que cambia el código del movimiento, y en un Fedora con GNOME en Wayland: se deja el equipo sin tocar, se hace el toque y se mira
           el contador de inactividad con las mismas funciones que usan esas apps.
         </p>
       </header>
@@ -218,10 +218,21 @@
           <div><h3>Apps Electron · modo 1 píxel</h3><p>Misma API, mismo resultado. Su precisión es de 1 segundo.</p></div>
           <span class="nums">6 s → <b>1 s</b></span>
         </article>
+        <article class="result">
+          <svg class="g"><use href="#g-flask"/></svg>
+          <div><h3>Linux · GNOME en Wayland (Fedora)</h3><p>Ratón virtual (<code>uinput</code>) y contador de GNOME, el que lee Chromium/Electron en Wayland.</p></div>
+          <span class="nums">58,9 s → <b>0,06 s</b></span>
+        </article>
+        <article class="result">
+          <svg class="g"><use href="#g-flask"/></svg>
+          <div><h3>Linux · Electron en Wayland</h3><p><code>powerMonitor.getSystemIdleTime()</code> con Electron en Wayland nativo: de «idle» a «active».</p></div>
+          <span class="nums">6 s → <b>0 s</b></span>
+        </article>
       </div>
       <p class="note">
-        Para saber si sigues delante, las apps de escritorio de Teams, Slack, Discord y Outlook miran ese contador de Windows
+        Para saber si sigues delante, las apps de escritorio de Teams, Slack, Discord y Outlook miran ese contador del sistema
         (y si la pantalla está bloqueada). Un toque que lo pone a cero es, para ellas, igual que mover tú el ratón.
+        En Linux el sistema ignora los movimientos de 0 píxeles, así que allí siempre es 1 píxel y vuelta.
       </p>
       <p class="note">Y en tu equipo puedes hacer la misma prueba desde la app: botón «Probar ahora».</p>
     </div>
@@ -232,7 +243,7 @@
     <header class="section-head">
       <p class="eyebrow">La app</p>
       <h2>Una ventana y un icono junto al reloj.</h2>
-      <p class="lead-sm">Arranca con Windows sin abrir nada. Clic en el icono para ajustar; clic derecho para pausar o salir.</p>
+      <p class="lead-sm">Arranca con el sistema sin abrir nada. Clic en el icono para ajustar; clic derecho para pausar o salir.</p>
     </header>
     <div class="shots">
       <figure><div class="win"><div class="win-bar"><span>KB Keep Online</span><i></i><i></i><i></i></div><img src="img/app_main.webp" alt="Estado En línea: sin uso desde hace 1:14, próximo toque a 1:48, 37 toques hoy, botones de pausa" loading="lazy"></div><figcaption>Estado en directo y pausa rápida.</figcaption></figure>
@@ -271,11 +282,12 @@
       <h2>Sin trucos raros.</h2>
     </header>
     <ul class="ticks">
-      <li><svg class="g"><use href="#g-lock"/></svg> Con la pantalla bloqueada (Win + L) todas las apps te ven ausente, y Windows no deja enviar movimientos. La app lo detecta y te avisa.</li>
+      <li><svg class="g"><use href="#g-lock"/></svg> Con la pantalla bloqueada todas las apps te ven ausente, y el sistema no deja enviar movimientos. La app lo detecta y te avisa.</li>
       <li><svg class="g"><use href="#g-clock"/></svg> Si pones un intervalo de 5 minutos o más, Teams puede marcarte ausente antes del toque. La app te avisa.</li>
       <li><svg class="g"><use href="#g-check"/></svg> No cambia tu estado manual ni toca Teams: si te pones «No molestar», se queda así.</li>
       <li><svg class="g"><use href="#g-check"/></svg> No pulsa teclas: nunca escribe nada en la ventana que tengas delante.</li>
       <li><svg class="g"><use href="#g-check"/></svg> No envía nada a internet salvo para buscar actualizaciones.</li>
+      <li><svg class="g"><use href="#g-check"/></svg> Con el AppImage, la app te enseña el comando para dar permiso al ratón virtual (los .deb y .rpm lo hacen solos).</li>
     </ul>
   </section>
 
@@ -286,16 +298,16 @@
       <h2>Un minuto.</h2>
     </header>
     <ol class="install">
-      <li><b>1</b><div><h3>Descarga el instalador</h3><p>El archivo <code>…_x64-setup.exe</code> de la <a href="https://github.com/JonayKB/KBeepMeOnline/releases/latest">última versión</a>.</p></div></li>
-      <li><b>2</b><div><h3>Ábrelo</h3><p>Si Windows avisa de que es una app desconocida: «Más información» y «Ejecutar de todas formas». No necesita permisos de administrador.</p></div></li>
-      <li><b>3</b><div><h3>Listo</h3><p>Se abre la ventana y aparece el icono junto al reloj. Desde ese momento ya te mantiene en línea, también al reiniciar.</p></div></li>
+      <li><b>1</b><div><h3>Descarga</h3><p>De la <a href="https://github.com/JonayKB/KBeepMeOnline/releases/latest">última versión</a>: Windows <code>_x64-setup.exe</code>, Fedora <code>.rpm</code>, Ubuntu/Debian <code>.deb</code> o cualquier distro <code>.AppImage</code>.</p></div></li>
+      <li><b>2</b><div><h3>Instala</h3><p>Windows: si avisa de app desconocida, «Más información» y «Ejecutar de todas formas». Linux: <code>sudo dnf install ./…rpm</code> o <code>sudo apt install ./…deb</code>; el paquete da el permiso para el ratón virtual.</p></div></li>
+      <li><b>3</b><div><h3>Listo</h3><p>Aparece el icono junto al reloj y ya te mantiene en línea, también al reiniciar. En GNOME (Fedora) el icono necesita la extensión «AppIndicator and KStatusNotifierItem Support».</p></div></li>
     </ol>
   </section>
 
   <section class="final">
     <img src="logo.svg" alt="" width="64" height="64">
     <h2>Vete a por ese café.</h2>
-    <a class="btn btn-red" href="https://github.com/JonayKB/KBeepMeOnline/releases/latest"><svg class="g"><use href="#g-download"/></svg> Descargar para Windows</a>
+    <a class="btn btn-red" href="https://github.com/JonayKB/KBeepMeOnline/releases/latest"><svg class="g"><use href="#g-download"/></svg> Descargar</a>
     <p class="final-sub"><a href="https://github.com/JonayKB/KBeepMeOnline">Ver el código en GitHub</a></p>
   </section>
 </main>

@@ -12,6 +12,8 @@ use crate::settings::Method;
 pub enum NudgeError {
     /// `SendInput` no aceptó el evento: pantalla bloqueada, UAC o escritorio seguro.
     Blocked,
+    /// Linux: sin permiso para crear el ratón virtual (/dev/uinput).
+    NoAccess,
 }
 
 #[cfg(windows)]
@@ -88,7 +90,11 @@ mod imp {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+#[path = "input_linux.rs"]
+mod imp;
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod imp {
     //! Fuera de Windows no se toca nada: se simula para poder desarrollar la interfaz.
     use super::NudgeError;
@@ -113,6 +119,9 @@ mod imp {
 }
 
 pub const SUPPORTED: bool = imp::SUPPORTED;
+
+/// En Linux el núcleo descarta los movimientos de 0 píxeles: allí «Invisible» se hace como «1 píxel».
+pub const ZERO_MOVE_WORKS: bool = cfg!(windows);
 
 pub fn idle_ms() -> u64 {
     imp::idle_ms()
@@ -181,5 +190,25 @@ mod real_idle {
     #[ignore]
     fn pixel_resets_idle() {
         check(Method::Pixel);
+    }
+}
+
+/// Lo mismo en Linux: el contador del escritorio (GNOME/KDE por D-Bus, o X11) tras el ratón virtual.
+#[cfg(all(test, target_os = "linux"))]
+mod real_idle_linux {
+    use super::*;
+    use std::time::{Duration, Instant};
+
+    #[test]
+    #[ignore]
+    fn uinput_resets_desktop_idle() {
+        let start = Instant::now();
+        while idle_ms() < 3_000 {
+            assert!(start.elapsed() < Duration::from_secs(120), "el equipo no se queda quieto");
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        let (before, after) = nudge_checked(Method::Invisible).expect("sin acceso a /dev/uinput");
+        println!("Linux: idle antes {before} ms, después {after} ms");
+        assert!(was_counted(before, after));
     }
 }

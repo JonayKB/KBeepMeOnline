@@ -50,13 +50,24 @@ jobs:
             echo "Tag $TAG creado correctamente."
           fi
 
-  # ── Job 2: instalador de Windows (la app solo es para Windows) ──
+  # ── Job 2: instaladores (Windows: NSIS + MSI · Linux: .deb, .rpm para Fedora y AppImage) ──
   build:
     needs: create-tag
     if: needs.create-tag.outputs.should_release == 'true'
     permissions:
       contents: write
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            runner: windows-latest
+            args: '--bundles nsis,msi'
+          - platform: linux
+            # ubuntu-22.04: glibc antigua para que el AppImage y el .deb arranquen en más distros
+            runner: ubuntu-22.04
+            args: '--bundles deb,rpm,appimage'
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
 
@@ -67,6 +78,20 @@ jobs:
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libfuse2 \
+            file \
+            rpm
 
       - name: Cache Rust
         uses: actions/cache@v4
@@ -83,6 +108,7 @@ jobs:
         run: npm ci
 
       - name: Tests
+        shell: bash
         run: |
           npm run type-check
           cd src-tauri
@@ -100,4 +126,4 @@ jobs:
           releaseBody: 'Nueva versión'
           releaseDraft: true
           prerelease: false
-          args: '--bundles nsis,msi'
+          args: ${{ matrix.args }}

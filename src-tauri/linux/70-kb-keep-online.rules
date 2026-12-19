@@ -1,0 +1,2 @@
+# KB Keep Online: deja al usuario con sesión abierta crear su ratón virtual (el mismo permiso que dan Steam y otros).
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
