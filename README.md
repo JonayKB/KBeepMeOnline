@@ -51,7 +51,7 @@ Capturas de la interfaz sin Tauri: `npm run dev` y abre `http://localhost:1420/t
 3. Publica el borrador en GitHub: `publishUpdate.yml` ejecuta `release keep-online` en el VPS, que sirve
    `latest.json` en `https://me.jonaykb.com/keep-online/` para el auto-updater.
 
-Secrets: `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (los del launcher),
+Secrets: `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (clave propia, en `~/.tauri/kb-keep-online.key` de tu equipo),
 `WG_CONFIG`, `VPS_DEPLOY_KEY`, `VPS_KNOWN_HOSTS` y la variable `VPS_HOST`.
 
 La web (`presentacion/`) se publica en GitHub Pages con `pages.yml`.
