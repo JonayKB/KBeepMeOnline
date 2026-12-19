@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KB Keep Online: sigue en línea aunque te levantes</title>
+  <meta name="description" content="App para Windows que evita que Teams, Slack u Outlook te pongan «Ausente». Solo actúa cuando llevas un rato sin tocar el equipo y el cursor no se mueve.">
+  <meta name="theme-color" content="#080809">
+  <meta name="color-scheme" content="dark">
+  <meta name="author" content="JonayKB">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://online.jonaykb.com/">
+
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KB Keep Online">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:url" content="https://online.jonaykb.com/">
+  <meta property="og:title" content="KB Keep Online: sigue en línea aunque te levantes">
+  <meta property="og:description" content="Evita que Teams, Slack u Outlook te pongan «Ausente». Solo actúa cuando no tocas el equipo y el cursor no se mueve. Gratis para Windows.">
+  <meta property="og:image" content="https://online.jonaykb.com/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo de KB Keep Online, el lema «Sigue en línea» y la ventana de la app.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KB Keep Online: sigue en línea aunque te levantes">
+  <meta name="twitter:description" content="Evita que Teams, Slack u Outlook te pongan «Ausente», sin mover el cursor.">
+  <meta name="twitter:image" content="https://online.jonaykb.com/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "KB Keep Online",
+    "operatingSystem": "Windows 10, Windows 11",
+    "applicationCategory": "UtilitiesApplication",
+    "description": "Evita que Teams, Slack u Outlook te marquen como ausente con movimientos de ratón imperceptibles, solo cuando no usas el equipo.",
+    "url": "https://online.jonaykb.com/",
+    "downloadUrl": "https://github.com/JonayKB/KBeepMeOnline/releases/latest",
+    "image": "https://online.jonaykb.com/og.png",
+    "author": { "@type": "Person", "name": "JonayKB" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+  }
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Gráficos propios (mismos trazos que la app). Sin emojis ni librerías de iconos. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="g-cursor" viewBox="0 0 24 24"><path d="M6 3.5v15l4-3.6 2.6 5.6 2.6-1.2-2.5-5.5 5.3-.2z"/></symbol>
+    <symbol id="g-clock" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0z"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="g-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
+    <symbol id="g-game" viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.3A3 3 0 0 1 3 13.5V12a4 4 0 0 1 4-4z"/><path d="M8 10.5v3M6.5 12h3"/><path class="fill" d="M16.9 11.2a.9.9 0 1 1-1.8 0 .9.9 0 1 1 1.8 0z"/></symbol>
+    <symbol id="g-tray" viewBox="0 0 24 24"><path d="M3.5 14.5h5l1.5 2.5h4l1.5-2.5h5"/><path d="M5.5 6h13l2 8.5V19h-17v-4.5z"/></symbol>
+    <symbol id="g-calendar" viewBox="0 0 24 24"><path d="M4.5 6.5h15v13h-15z M4.5 10.5h15 M8.5 4v4 M15.5 4v4"/></symbol>
+    <symbol id="g-screen" viewBox="0 0 24 24"><path d="M3.5 5h17v11h-17z M9 20h6 M12 16v4"/></symbol>
+    <symbol id="g-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
+    <symbol id="g-lock" viewBox="0 0 24 24"><path d="M6 10.5h12v9.5H6z M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+    <symbol id="g-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="g-arrow" viewBox="0 0 24 24"><path d="M5 12h13 M13 7l5 5-5 5"/></symbol>
+    <symbol id="g-download" viewBox="0 0 24 24"><path d="M12 4v11 M7 10.5l5 5 5-5 M5 19.5h14"/></symbol>
+    <symbol id="g-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5 M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 2h11.8a1.3 1.3 0 0 0 1.1-2l-5.5-9.5v-6"/><path d="M7.5 15h9"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#inicio">
+    <img src="logo.svg" alt="" width="30" height="30">
+    <span><b>KB</b><i>·</i>KEEP ONLINE</span>
+  </a>
+  <nav>
+    <a href="#como">Cómo funciona</a>
+    <a href="#prueba">Probado</a>
+    <a href="#app">La app</a>
+    <a href="#instalar">Instalar</a>
+  </nav>
+  <a class="btn btn-red btn-sm" href="https://github.com/JonayKB/KBeepMeOnline/releases/latest">
+    <svg class="g"><use href="#g-download"/></svg> Descargar
+  </a>
+</header>
+
+<main id="inicio">
+
+  <!-- ============ PORTADA ============ -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">App para Windows</p>
+      <h1>Sigue en línea.<br><span class="soft">Aunque te levantes.</span></h1>
+      <p class="lead">
+        KB Keep Online evita que Teams, Slack u Outlook te pongan «Ausente» cuando dejas el ratón quieto un rato.
+        Solo actúa si llevas unos minutos sin tocar nada, y el cursor no se mueve ni un píxel.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-red" href="https://github.com/JonayKB/KBeepMeOnline/releases/latest">
+          <svg class="g"><use href="#g-download"/></svg> Descargar para Windows
+        </a>
+        <a class="btn btn-ghost" href="#como">Cómo funciona <svg class="g"><use href="#g-arrow"/></svg></a>
+      </div>
+      <ul class="facts">
+        <li>Gratis</li><li>Sin cuentas</li><li>Sin internet</li><li>Windows 10 y 11</li>
+      </ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <figure class="win"><div class="win-bar"><span>KB Keep Online</span><i></i><i></i><i></i></div><img src="img/app_main.webp" alt=""></figure>
+      <div class="presence">
+        <span class="p-dot"></span>
+        <span><strong>Disponible</strong><small>Sin uso desde hace 4:12</small></span>
+      </div>
+      <div class="taskbar">
+        <img src="logo.svg" alt=""><span>10:42</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EL PROBLEMA ============ -->
+  <section class="problem">
+    <div class="problem-row">
+      <p class="pain">Lees un documento largo sin tocar el ratón y pasas a «Ausente».</p>
+      <p class="fix"><svg class="g"><use href="#g-clock"/></svg> Antes de los 5 minutos que esperan Teams y Slack, hace un toque.</p>
+    </div>
+    <div class="problem-row">
+      <p class="pain">Los «mouse jigglers» mueven el cursor y te estropean un clic o una partida.</p>
+      <p class="fix"><svg class="g"><use href="#g-cursor"/></svg> Este manda un movimiento de 0 píxeles: nada se mueve en pantalla.</p>
+    </div>
+    <div class="problem-row">
+      <p class="pain">Y otros siguen moviendo el ratón mientras tú lo usas.</p>
+      <p class="fix"><svg class="g"><use href="#g-game"/></svg> Este no hace nada mientras escribes, juegas o mueves el ratón.</p>
+    </div>
+  </section>
+
+  <!-- ============ CÓMO FUNCIONA ============ -->
+  <section class="section" id="como">
+    <header class="section-head">
+      <p class="eyebrow">Cómo funciona</p>
+      <h2>Solo actúa cuando no estás.</h2>
+      <p class="lead-sm">Windows lleva la cuenta de cuánto hace del último uso del teclado o el ratón. Teams, Slack, Discord y Outlook miran ese número para decidir si estás ausente.</p>
+    </header>
+    <ol class="steps">
+      <li>
+        <span class="step-n">01</span>
+        <span class="badge"><svg class="g"><use href="#g-pulse"/></svg></span>
+        <h3>Mira el contador</h3>
+        <p>Cada segundo comprueba cuánto llevas sin tocar el equipo. Si lo estás usando, no hace nada más.</p>
+      </li>
+      <li>
+        <span class="step-n">02</span>
+        <span class="badge"><svg class="g"><use href="#g-cursor"/></svg></span>
+        <h3>Toca cuando hace falta</h3>
+        <p>Al llegar al tiempo que eliges (2 minutos por defecto), manda un movimiento de ratón de 0 píxeles. El contador vuelve a cero.</p>
+      </li>
+      <li>
+        <span class="step-n">03</span>
+        <span class="badge"><svg class="g"><use href="#g-check"/></svg></span>
+        <h3>Comprueba que ha contado</h3>
+        <p>Justo después vuelve a mirar el contador. Si tu equipo ignoró el toque, cambia solo al modo «1 píxel» (un píxel y vuelta al instante).</p>
+      </li>
+    </ol>
+
+    <div class="meter" role="img" aria-label="Gráfico: el tiempo sin uso sube hasta casi 2 minutos, hay un toque y vuelve a cero, sin llegar nunca a los 5 minutos de Ausente">
+      <div class="meter-head">
+        <span class="label">Tiempo sin uso</span>
+        <span class="label away">Ausente a los 5:00</span>
+      </div>
+      <div class="meter-track">
+        <i class="limit"></i>
+        <i class="saw" style="--a:0;--b:22"></i><i class="tick" style="--t:22"></i>
+        <i class="saw" style="--a:22;--b:42"></i><i class="tick" style="--t:42"></i>
+        <i class="use" style="--a:42;--b:58"></i>
+        <i class="saw" style="--a:58;--b:80"></i><i class="tick" style="--t:80"></i>
+        <i class="saw" style="--a:80;--b:100"></i>
+      </div>
+      <p class="legend">
+        <span><i class="k k-saw"></i> sin uso</span>
+        <span><i class="k k-tick"></i> toque</span>
+        <span><i class="k k-use"></i> lo usas tú: no hace nada</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ PROBADO ============ -->
+  <section class="band" id="prueba">
+    <div class="band-inner">
+      <header class="section-head">
+        <p class="eyebrow">Probado en Windows</p>
+        <h2>¿De verdad no te pone ausente?</h2>
+        <p class="lead-sm">
+          Se prueba en un Windows real (GitHub Actions) cada vez que cambia el código del movimiento: se deja el equipo sin tocar, se hace el toque y se mira
+          el contador de inactividad con las mismas funciones que usan esas apps.
+        </p>
+      </header>
+      <div class="results">
+        <article class="result">
+          <svg class="g"><use href="#g-flask"/></svg>
+          <div><h3>Contador de Windows · modo invisible</h3><p><code>GetLastInputInfo</code>, el que miran Windows, Teams y Outlook. Cursor en (512, 384) antes y después.</p></div>
+          <span class="nums">607 s → <b>0,06 s</b></span>
+        </article>
+        <article class="result">
+          <svg class="g"><use href="#g-flask"/></svg>
+          <div><h3>Contador de Windows · modo 1 píxel</h3><p>Mismo contador. El cursor vuelve exactamente a su sitio.</p></div>
+          <span class="nums">3,1 s → <b>0,06 s</b></span>
+        </article>
+        <article class="result">
+          <svg class="g"><use href="#g-flask"/></svg>
+          <div><h3>Apps Electron · modo invisible</h3><p><code>powerMonitor.getSystemIdleTime()</code>, el que usan Teams clásico, Slack y Discord. Pasa de «idle» a «active».</p></div>
+          <span class="nums">8 s → <b>1 s</b></span>
+        </article>
+        <article class="result">
+          <svg class="g"><use href="#g-flask"/></svg>
+          <div><h3>Apps Electron · modo 1 píxel</h3><p>Misma API, mismo resultado. Su precisión es de 1 segundo.</p></div>
+          <span class="nums">6 s → <b>1 s</b></span>
+        </article>
+      </div>
+      <p class="note">
+        Para saber si sigues delante, las apps de escritorio de Teams, Slack, Discord y Outlook miran ese contador de Windows
+        (y si la pantalla está bloqueada). Un toque que lo pone a cero es, para ellas, igual que mover tú el ratón.
+      </p>
+      <p class="note">Y en tu equipo puedes hacer la misma prueba desde la app: botón «Probar ahora».</p>
+    </div>
+  </section>
+
+  <!-- ============ LA APP ============ -->
+  <section class="section" id="app">
+    <header class="section-head">
+      <p class="eyebrow">La app</p>
+      <h2>Una ventana y un icono junto al reloj.</h2>
+      <p class="lead-sm">Arranca con Windows sin abrir nada. Clic en el icono para ajustar; clic derecho para pausar o salir.</p>
+    </header>
+    <div class="shots">
+      <figure><div class="win"><div class="win-bar"><span>KB Keep Online</span><i></i><i></i><i></i></div><img src="img/app_main.webp" alt="Estado En línea: sin uso desde hace 1:14, próximo toque a 1:48, 37 toques hoy, botones de pausa" loading="lazy"></div><figcaption>Estado en directo y pausa rápida.</figcaption></figure>
+      <figure><div class="win"><div class="win-bar"><span>KB Keep Online</span><i></i><i></i><i></i></div><img src="img/app_schedule.webp" alt="Elección del movimiento, horario de 08:00 a 18:00 de lunes a viernes y opciones del sistema" loading="lazy"></div><figcaption>Movimiento, horario y sistema.</figcaption></figure>
+      <figure><div class="win"><div class="win-bar"><span>KB Keep Online</span><i></i><i></i><i></i></div><img src="img/app_test.webp" alt="Prueba superada: el equipo llevaba 4,0 s sin uso y tras el toque 0,1 s" loading="lazy"></div><figcaption>Prueba en tu propio equipo.</figcaption></figure>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <span class="badge"><svg class="g"><use href="#g-calendar"/></svg></span>
+        <h3>Horario</h3>
+        <p>Solo en tu jornada, por ejemplo de 8:00 a 18:00 de lunes a viernes. Fuera de ese horario te deja ausente como siempre.</p>
+      </article>
+      <article class="card">
+        <span class="badge"><svg class="g"><use href="#g-screen"/></svg></span>
+        <h3>Pantalla encendida</h3>
+        <p>Mientras está activo, la pantalla no se apaga y el equipo no se suspende. Se puede desactivar.</p>
+      </article>
+      <article class="card">
+        <span class="badge"><svg class="g"><use href="#g-tray"/></svg></span>
+        <h3>Desde el icono</h3>
+        <p>Rojo cuando está activo, gris en pausa. Pausa de 30 minutos o 1 hora con clic derecho.</p>
+      </article>
+      <article class="card">
+        <span class="badge"><svg class="g"><use href="#g-refresh"/></svg></span>
+        <h3>Se actualiza sola</h3>
+        <p>Busca versiones nuevas al arrancar y cada 12 horas, y las instala sin preguntarte nada.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ LÍMITES ============ -->
+  <section class="section limits">
+    <header class="section-head">
+      <p class="eyebrow">Lo que no hace</p>
+      <h2>Sin trucos raros.</h2>
+    </header>
+    <ul class="ticks">
+      <li><svg class="g"><use href="#g-lock"/></svg> Con la pantalla bloqueada (Win + L) todas las apps te ven ausente, y Windows no deja enviar movimientos. La app lo detecta y te avisa.</li>
+      <li><svg class="g"><use href="#g-clock"/></svg> Si pones un intervalo de 5 minutos o más, Teams puede marcarte ausente antes del toque. La app te avisa.</li>
+      <li><svg class="g"><use href="#g-check"/></svg> No cambia tu estado manual ni toca Teams: si te pones «No molestar», se queda así.</li>
+      <li><svg class="g"><use href="#g-check"/></svg> No pulsa teclas: nunca escribe nada en la ventana que tengas delante.</li>
+      <li><svg class="g"><use href="#g-check"/></svg> No envía nada a internet salvo para buscar actualizaciones.</li>
+    </ul>
+  </section>
+
+  <!-- ============ INSTALAR ============ -->
+  <section class="section" id="instalar">
+    <header class="section-head">
+      <p class="eyebrow">Instalar</p>
+      <h2>Un minuto.</h2>
+    </header>
+    <ol class="install">
+      <li><b>1</b><div><h3>Descarga el instalador</h3><p>El archivo <code>…_x64-setup.exe</code> de la <a href="https://github.com/JonayKB/KBeepMeOnline/releases/latest">última versión</a>.</p></div></li>
+      <li><b>2</b><div><h3>Ábrelo</h3><p>Si Windows avisa de que es una app desconocida: «Más información» y «Ejecutar de todas formas». No necesita permisos de administrador.</p></div></li>
+      <li><b>3</b><div><h3>Listo</h3><p>Se abre la ventana y aparece el icono junto al reloj. Desde ese momento ya te mantiene en línea, también al reiniciar.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="final">
+    <img src="logo.svg" alt="" width="64" height="64">
+    <h2>Vete a por ese café.</h2>
+    <a class="btn btn-red" href="https://github.com/JonayKB/KBeepMeOnline/releases/latest"><svg class="g"><use href="#g-download"/></svg> Descargar para Windows</a>
+    <p class="final-sub"><a href="https://github.com/JonayKB/KBeepMeOnline">Ver el código en GitHub</a></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>KB Keep Online · hecho por <a href="https://github.com/JonayKB">JonayKB</a></span>
+  <span>Úsala con cabeza y según las normas de tu trabajo.</span>
+</footer>
+
+</body>
+</html>
