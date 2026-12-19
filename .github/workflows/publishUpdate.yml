@@ -1,0 +1,33 @@
+name: Publish update
+
+# Cuando publicas el release (release.yml lo deja en BORRADOR y tú le das a "Publish release"
+# en GitHub), el VPS descarga el instalador y el latest.json y los sirve en
+# https://me.jonaykb.com/keep-online/ para el auto-updater de Tauri. Igual que KB Slot Engine
+# (release slot-engine) y KB MC Launcher (release launcher).
+#
+# Necesita el destino "keep-online" dado de alta en kb-deploy del VPS.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      # La acción vive en el repo: hace falta el checkout aunque el job no use el código
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/actions
+
+      - name: Conectar al VPS (WireGuard + clave SSH)
+        uses: ./.github/actions/vps-connect
+        with:
+          wg-config: ${{ secrets.WG_CONFIG }}
+          ssh-key: ${{ secrets.VPS_DEPLOY_KEY }}
+          known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+          host: ${{ vars.VPS_HOST }}
+
+      - name: Publicar actualización en me.jonaykb.com/keep-online
+        run: ssh -i ~/.ssh/deploy deploy@${{ vars.VPS_HOST }} release keep-online

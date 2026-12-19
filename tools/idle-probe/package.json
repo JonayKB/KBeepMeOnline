@@ -1,0 +1,8 @@
+{
+  "name": "idle-probe",
+  "private": true,
+  "description": "Comprueba con la misma API que usan Teams (clásico), Slack y Discord que el movimiento de KB Keep Online cuenta como uso",
+  "main": "main.js",
+  "scripts": { "probe": "electron ." },
+  "devDependencies": { "electron": "^33.0.0" }
+}

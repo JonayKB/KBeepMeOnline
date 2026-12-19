@@ -1,0 +1,50 @@
+name: Comprobar en Windows
+
+# Prueba real en un Windows con escritorio: espera a que el equipo lleve unos segundos sin uso,
+# hace el movimiento y mira si el contador de inactividad vuelve a cero.
+#  1. Con GetLastInputInfo (lo que usan Windows, Teams y Outlook).
+#  2. Desde Electron con powerMonitor.getSystemIdleTime() (lo que usan Teams clásico, Slack y Discord).
+
+on:
+  push:
+    branches: [main]
+    paths: ['src-tauri/src/input.rs', 'tools/idle-probe/**', '.github/workflows/idle-check.yml']
+  workflow_dispatch:
+
+jobs:
+  idle:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            src-tauri/target/
+          key: idle-${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: idle-${{ runner.os }}-cargo-
+
+      - name: Compilar
+        run: |
+          npm ci
+          npm run build
+          cd src-tauri
+          cargo build
+          cargo test --lib --no-run
+
+      - name: GetLastInputInfo
+        working-directory: src-tauri
+        run: cargo test --lib real_idle -- --ignored --nocapture --test-threads=1
+
+      - name: Electron powerMonitor (Teams clásico, Slack, Discord)
+        working-directory: tools/idle-probe
+        env:
+          KB_EXE: ${{ github.workspace }}\src-tauri\target\debug\kb-keep-online.exe
+        run: |
+          npm install --no-audit --no-fund
+          npx electron .

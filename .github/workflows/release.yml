@@ -1,0 +1,103 @@
+name: Release
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'src-tauri/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+jobs:
+  # ── Job 1: leer versión y crear tag ──
+  create-tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tagger.outputs.tag }}
+      should_release: ${{ steps.tagger.outputs.should_release }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version and create tag
+        id: tagger
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          # Sin la clave de firma el instalador no se puede firmar para el updater: no se crea el tag,
+          # así esta versión no se "gasta" en un build fallido.
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "should_release=false" >> $GITHUB_OUTPUT
+            echo "::warning::Falta el secret TAURI_SIGNING_PRIVATE_KEY. No se genera release."
+            exit 0
+          fi
+          VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          TAG="v$VERSION"
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          if git ls-remote --tags origin "$TAG" | grep -q "$TAG"; then
+            echo "should_release=false" >> $GITHUB_OUTPUT
+            echo "Tag $TAG ya existe. No se genera nueva release."
+          else
+            echo "should_release=true" >> $GITHUB_OUTPUT
+            git config user.name  "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag "$TAG"
+            git push origin "$TAG"
+            echo "Tag $TAG creado correctamente."
+          fi
+
+  # ── Job 2: instalador de Windows (la app solo es para Windows) ──
+  build:
+    needs: create-tag
+    if: needs.create-tag.outputs.should_release == 'true'
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            src-tauri/target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      - name: Install frontend deps
+        run: npm ci
+
+      - name: Tests
+        run: |
+          npm run type-check
+          cd src-tauri
+          cargo test --lib
+
+      - name: Build and Release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ needs.create-tag.outputs.tag }}
+          releaseName: 'KB Keep Online ${{ needs.create-tag.outputs.tag }}'
+          releaseBody: 'Nueva versión'
+          releaseDraft: true
+          prerelease: false
+          args: '--bundles nsis,msi'

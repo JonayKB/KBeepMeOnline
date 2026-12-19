@@ -1,0 +1,74 @@
+name: Conectar al VPS
+description: >
+  Levanta el túnel WireGuard hacia el VPS y deja preparada la clave SSH de despliegue
+  en ~/.ssh/deploy. Después basta con: ssh -i ~/.ssh/deploy deploy@<VPS_HOST> <comando>.
+  El SSH del VPS solo escucha dentro de la WireGuard, así que sin el túnel no hay despliegue.
+
+inputs:
+  wg-config:
+    description: Configuración wg-quick completa del peer de CI (secret WG_CONFIG)
+    required: true
+  ssh-key:
+    description: Clave privada de despliegue (secret VPS_DEPLOY_KEY)
+    required: true
+  known-hosts:
+    description: Línea(s) de known_hosts del VPS con su IP de la WireGuard (secret VPS_KNOWN_HOSTS)
+    required: true
+  host:
+    description: IP del VPS dentro de la WireGuard (vars.VPS_HOST), para comprobar que el túnel funciona
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Instalar WireGuard
+      shell: bash
+      run: |
+        if ! command -v wg-quick >/dev/null; then
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wireguard-tools >/dev/null
+        fi
+
+    - name: Levantar el túnel
+      shell: bash
+      env:
+        WG_CONFIG: ${{ inputs.wg-config }}
+      run: |
+        sudo install -d -m 700 /etc/wireguard
+        # Sin DNS: wg-quick necesitaría resolvconf y el despliegue no lo usa
+        printf '%s\n' "$WG_CONFIG" | grep -viE '^\s*DNS\s*=' | sudo tee /etc/wireguard/wg0.conf >/dev/null
+        sudo chmod 600 /etc/wireguard/wg0.conf
+        sudo wg-quick up wg0
+
+    - name: Clave SSH
+      shell: bash
+      env:
+        SSH_KEY: ${{ inputs.ssh-key }}
+        KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        install -d -m 700 ~/.ssh
+        printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+        chmod 600 ~/.ssh/deploy
+        printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+        cat >> ~/.ssh/config <<'EOF'
+        Host *
+          ConnectTimeout 20
+          ServerAliveInterval 15
+          ServerAliveCountMax 4
+        EOF
+
+    - name: Comprobar que el VPS responde por el túnel
+      shell: bash
+      env:
+        HOST: ${{ inputs.host }}
+      run: |
+        for i in $(seq 1 10); do
+          if timeout 5 bash -c "</dev/tcp/$HOST/22" 2>/dev/null; then
+            echo "SSH accesible en $HOST por WireGuard"
+            exit 0
+          fi
+          sleep 3
+        done
+        echo "::error::No se llega a $HOST:22 por la WireGuard. Revisa WG_CONFIG (Endpoint, claves, AllowedIPs) y que el peer de CI esté dado de alta en el VPS."
+        sudo wg show
+        exit 1
